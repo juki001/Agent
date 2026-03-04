@@ -1,0 +1,31 @@
+﻿node : Error: Command failed (1): powershell.exe -NoPr
+ofile -ExecutionPolicy Bypass -File C:\Users\Administr
+ator\AppData\Roaming\npm\openclaw.ps1 browser --browse
+r-profile openclaw --timeout 90000 start
+所在位置 行:1 字符: 1
++ node e:\VScodePY\Agent\skills\xiaohongshu-publisher\
+scripts\verify.mj ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error: C 
+   ommand ...out 90000 start:String) [], RemoteExcep  
+  tion
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+gateway connect failed: Error: EPERM: operation not pe
+rmitted, open 'C:\Users\Administrator\.openclaw\identi
+ty\device-auth.json'
+Error: gateway closed (1008): connect failed
+Gateway target: ws://127.0.0.1:18789
+Source: local loopback
+Config: C:\Users\Administrator\.openclaw\openclaw.json
+Bind: loopback
+
+    at ChildProcess.<anonymous> (file:///e:/VScodePY/A
+gent/skills/xiaohongshu-publisher/scripts/verify.mjs:7
+4:19)
+    at ChildProcess.emit (node:events:508:28)
+    at maybeClose (node:internal/child_process:1101:16
+)
+    at ChildProcess._handle.onexit (node:internal/chil
+d_process:305:5)

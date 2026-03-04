@@ -1,0 +1,229 @@
+Dify_流程变量字典（标准节点面板规范版，PPD）
+
+— 规范
+- 规范名称：面板路径字典法（Panel-Path Dictionary Method，PPD）
+- 表达规则：统一使用“节点官方名/变量名/类型”的路径表达；所有变量来源均为面板可选项；不使用主观自定义变量名
+
+— 通用表单格式（凡是出现“输入变量* / 输出变量*”的面板）
+- 输入变量
+  - 变量名：<变量名>
+  - 设置变量值：<PPD 路径>
+
+— 固定/内置变量名（不可改名）
+- 迭代/item Object
+- 迭代/index Number
+- 迭代/output Array[...]（变量名固定，内容由“迭代输出映射”决定）
+- 模板转换/output String（变量名固定）
+- LLM/text String（变量名固定）
+
+====================
+用户输入
+====================
+节点类型：用户输入
+- 必填参数
+  - 输入变量（面板逐项新增）
+- 规则
+  - File 类型输入变量会自动附带：用户输入/<file_var>/name String（不可手动创建）
+  - File 列表（多文件）不会自动生成 用户输入/<files_var>/name String；文件名/类型来自列表元素本身（通常在 迭代/item Object 上可取 item.name/item.mime_type）
+
+====================
+文档提取器
+====================
+节点类型：文档提取器
+- 必填参数
+  - 输入文件*（单文件，绑定 File）
+- 输出（不可调整）
+  - text/String
+
+====================
+条件分支
+====================
+节点类型：条件分支
+- 必填参数
+  - 条件*（逐条新增；比较符以面板为准，例如 Is empty / Equals）
+- 输出（不可调整）
+  - 无可配置输出变量
+
+====================
+HTTP 请求
+====================
+节点类型：HTTP 请求
+- 必填参数
+  - URL*
+  - 方法*
+- 可选参数（以面板为准）
+  - Header / Query / Body
+  - 文件上传（Binary，绑定 File）
+- 输出（以面板为准）
+  - 常用绑定：HTTP 请求/.../text String（当响应体为文本时）
+
+====================
+变量聚合器
+====================
+节点类型：变量聚合器
+- 必填参数
+  - 输出变量名*（在面板创建；类型以面板为准，常用 String）
+  - 候选变量*（逐项新增；按顺序匹配）
+- 禁配
+  - 候选变量类型混用导致无法聚合（例如 String 与 Array 混用，除非面板允许）
+
+====================
+LLM
+====================
+节点类型：LLM
+- 必填参数
+  - 模型*
+  - Prompt*（Prompt 模式以面板为准；本项目统一用 Jinja2）
+  - 输入变量*（逐项新增，按“通用表单格式”绑定）
+- 可选参数（以面板为准）
+  - 上下文（本项目常规留空）
+- 输出（不可调整）
+  - text/String
+ - 规则（多模态）
+  - 如模型支持图片/文件输入：在“输入变量”面板新增 File 类型变量，并绑定到 File 来源（常见来源：用户输入/<file>/File 或 迭代/item Object）
+
+====================
+参数提取器
+====================
+节点类型：参数提取器
+- 必填参数
+  - 模型*
+  - 输入变量*（绑定上游 text/String 或其它 String 文本源）
+  - 提取参数*（逐项新增；参数名=输出变量名=期望的 JSON Key）
+- 输出（面板自动生成，不提供“输出变量名”单独配置位）
+  - 你在“提取参数”里新增的每一个参数，都会自动成为该节点的输出变量
+  - 内置状态字段：__is_success、__reason（名称固定；是否出现以面板为准）
+- 规则（一一对应，避免误会）
+  - “设置变量名”的位置：就在“提取参数”每一项的【参数名】（例如 id/must_level/...）
+  - 指令框只负责“怎么提取”，不负责“创建输出变量”：输出变量只由“提取参数”列表决定
+  - 提取参数必须与输入文本的顶层 JSON Key 一一对应（Key 写错/少字母=提取不到）
+  - 提取参数的类型以弹窗可选项为准；弹窗不提供 Object 类型时，只能用平铺字段
+  - 触发 Invalid number of parameters 的直白含义：
+    - 你在“提取参数”里填了 A/B/C…这些字段
+    - 但指令框引导模型输出了另一套字段/多包了一层/数量对不上
+    - 节点就会判失败：__is_success=0，__reason=Invalid number of parameters
+  - 指令区（建议）：这里不需要填（保持空）
+  - 指令区（如果面板要求必须填写，就粘贴这一段）：
+    - 只输出严格 JSON。
+    - 顶层 JSON Key 必须且只能是“提取参数”里列出的那些字段；不要额外包装一层（例如不要输出 {"check_item": {...}}）。
+    - 不要输出解释文字、Markdown、代码块。
+
+====================
+模板转换
+====================
+节点类型：模板转换
+- 必填参数
+  - 输入变量*
+  - 代码*（Jinja2）
+- 输出（不可调整）
+  - output/String
+- 禁配（实践纠错）
+  - 构造导出文件名时，禁止把输入变量绑定到 用户输入/main_file/File；应绑定到 用户输入/main_file/name String
+  - 禁止假设存在自定义输出变量名（例如 check_item_json/query_text/snippets_json）；下游引用一律使用 模板转换/.../output/String
+
+====================
+迭代
+====================
+节点类型：迭代
+- 必填参数
+  - 输入列表*（绑定 Array[...]）
+  - 迭代输出映射*（选择一个上游变量作为“单次迭代输出元素”）
+- 输出（不可调整）
+  - output/Array[...]（变量名固定；元素内容由“迭代输出映射”决定）
+- 禁配（实践纠错）
+  - 禁止在“迭代输出映射”里选择不存在的路径（例如未生成 Object 却选择 .../check_item Object）
+  - 如果需要 Array[Object] 但面板无法直接产出 Object，可先聚合 Array[String]（JSON 文本），再用“代码执行”归一为 Array[Object]
+  - 输入列表绑定 Array[File] 时，迭代/item Object 可直接绑定到需要 File 的参数（例如 文档提取器/输入文件、HTTP 请求/Body Binary、LLM/输入变量(File)）
+
+====================
+代码执行
+====================
+节点类型：代码执行
+- 必填参数
+  - 输入变量*（逐项新增，按“通用表单格式”绑定）
+  - 代码*（语言/运行时以面板为准）
+  - 输出变量*（在面板创建；类型以面板为准）
+
+====================
+知识检索
+====================
+节点类型：知识检索
+- 必填参数
+  - 查询文本*（绑定 String）
+- 可选参数（以面板为准）
+  - TopK / 相似度阈值 / 召回策略
+- 输出（以面板为准）
+  - result/Array[Object]（若面板提供）
+ - 规则（本项目 KB 优先-证据检索）
+  - Query 一律绑定到 模板转换/.../output String（不要假设存在自定义 query_text）
+  - result/Array[Object] 如需变成 snippets/Array[String]：用 模板转换/output String 生成严格 JSON，再用 参数提取器 输出 snippets/Array[String]
+  - snippets 需要多来源兜底时：用 变量聚合器 输出 Array[String]（避免在 LLM 节点混绑不同来源）
+
+====================
+Markdown→DOCX
+====================
+节点类型：Markdown→DOCX
+- 必填参数
+  - Markdown格式文本*（绑定 String）
+- 可选参数（以面板为准）
+  - DOCX 模板文件
+  - 输出文件名（绑定 String）
+- 输出（不可调整）
+  - file/File
+- 禁配（实践纠错）
+  - 若出现校验错误：tool_parameters.docx_template_file.type value must be a list
+    - 处理：删除并重建该节点（仅清空面板字段不一定生效）
+
+====================
+环境变量
+====================
+节点类型：环境变量
+- 必填参数
+  - 变量名/类型/默认值（在“环境变量”面板逐项新增）
+- 规则
+  - 运行时只读（节点内仅绑定使用，不能在节点里改写）
+ - 常用变量（本项目约定）
+  - CFG_MAX_SNIPPETS（Number）
+  - CFG_WINDOW（Number）
+  - CFG_MAX_CONTROL_POINTS（Number）
+  - CFG_REPLY_CHUNK_SIZE（Number）
+  - CFG_MAX_REPLY_CHUNKS（Number）
+  - CFG_USE_KB（Boolean，证据检索是否启用知识库；true=KB优先+代码回退，false=仅代码回退）
+
+====================
+输出
+====================
+节点类型：输出
+- 必填参数
+  - 输出变量*（逐项新增；类型必须与绑定来源一致）
+
+====================
+Gate/前台部署变量（代码占位符清单）
+====================
+说明：这一段不属于 PPD 的“面板可选项变量”；仅用于把代码里的 PLACEHOLDER 集中成一份可替换清单（你填入真实值后，就覆盖占位值）。
+
+- .env 约束（写死）
+  - gate_std 读取 gate_std/.env（标准库自带解析；不依赖第三方库）；不覆盖系统环境变量
+  - 前端读取仓库根目录 .env.local（Vite 约定）；只使用 VITE_ 前缀变量
+
+- gate_std（标准库 Gate）环境变量
+  - GATE_HOST/String（默认 0.0.0.0）
+  - GATE_PORT/Number（默认 8080；建议本项目统一改为 5171）
+  - GATE_DB_PATH/String（默认 ./gate_std.db）
+  - GATE_ADMIN_USERNAME/String（默认 admin，PLACEHOLDER：生产环境可改）
+  - GATE_ADMIN_PASSWORD/String（默认 change-me，PLACEHOLDER：生产环境必须改）
+  - GATE_TOKEN_TTL_SECONDS/Number（默认 900）
+  - GATE_DEFAULT_DIFY_BASE_URL/String（默认 http://127.0.0.1:5001，PLACEHOLDER：改为云端 Dify 内网地址）
+
+- console_web（浏览器端前台）运行时配置
+  - gateway_base_url/String（PLACEHOLDER：http(s)://your-gate-host；默认建议写死，也允许手动覆盖并保存）
+  - customer_name/String（工作人员手工输入）
+  - customer_user_id/String（由 Gate 生成并发放给客户；可公开但不是密码）
+  - admin_username/String（PLACEHOLDER：与 GATE_ADMIN_USERNAME 一致）
+  - admin_password/String（PLACEHOLDER：与 GATE_ADMIN_PASSWORD 一致）
+
+- console_web（浏览器端前台）构建期环境变量（来自 .env.local；可选）
+  - VITE_DEFAULT_GATE_BASE_URL/String（默认网关地址；建议 http://127.0.0.1:5171）
+  - VITE_GATE_ADMIN_USERNAME/String（Admin 默认账号）
+  - VITE_GATE_ADMIN_PASSWORD/String（Admin 默认密码；仅本地开发）
+  - VITE_DEFAULT_DIFY_BASE_URL/String（创建客户时默认 Dify 内网地址）

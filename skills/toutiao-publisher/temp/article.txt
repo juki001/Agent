@@ -1,0 +1,35 @@
+5分钟装好 OpenClaw：Windows 快速上手
+
+如果你想让 AI 不只是“会聊天”，而是能替你在本机执行命令、操作浏览器、跑脚本、写文件并产出可验收证据，那么 OpenClaw 是一条很实用的路线。下面这份流程按“能跑起来 + 能排障 + 能扩展技能”的目标写，照着做基本能在 5–15 分钟内完成。
+
+一、准备环境（Windows）
+1）Node.js：建议用较新的 LTS（例如 22+），避免依赖安装失败。
+2）Git：用于拉取项目与管理技能目录（可选但强烈建议）。
+3）PowerShell 执行策略：如果遇到脚本无法执行，检查 ExecutionPolicy（按企业安全策略调整）。
+4）VS Build Tools（可选但常见需要）：如果你安装某些原生依赖/需要编译组件，安装 “Desktop development with C++” 能显著减少 node-gyp 一类报错。
+
+二、安装 OpenClaw CLI
+最常见方式是全局安装 CLI，然后按向导初始化：
+- npm i -g openclaw
+- openclaw setup（或 openclaw onboard）
+
+三、启动与验证
+1）检查网关状态：
+- openclaw gateway status
+2）启动浏览器自动化（供技能/脚本操作页面）：
+- openclaw browser start --browser-profile openclaw
+3）打开控制台（本机默认网关面板通常在 127.0.0.1:18789）：
+- openclaw dashboard
+
+四、接入聊天渠道（可选）
+你可以先不接入任何 IM 渠道，先在控制台里跑通；需要在飞书里指挥机器人时，再配置对应 channel，然后在飞书对话里用 /reset 或新会话刷新技能快照。
+
+五、开发你的第一个技能（推荐做法）
+1）在项目里建 skills/<slug>/ 目录，写 SKILL.md（触发条件 + 门控 + 输入契约 + 输出格式 + 主流程 + 自检）。
+2）把高风险、易抖动的步骤脚本化：scripts/publish.mjs、scripts/verify.mjs 输出 JSON + MEDIA 证据，避免“口头成功”。
+3）本地验收通过后，复制到 OpenClaw workspace，再在聊天里 /reset。
+
+排障速记
+- gateway timeout / 1006：先 openclaw gateway restart 或 openclaw doctor --repair
+- 页面 ref 抖动：任何导航/切页后先 snapshot，再点 ref
+- 禁止口头成功：发布类任务一定要做“列表自检 + MEDIA 证据”

@@ -1,0 +1,6 @@
+﻿[2026-03-02T06:44:49.1106291+08:00] start recover-gateway
+[2026-03-02T06:44:49.1904646+08:00] gateway status (before):
+[2026-03-02T06:45:06.3252087+08:00] Stopping gateway service...
+[2026-03-02T06:45:25.0069128+08:00] Starting gateway service...
+[2026-03-02T06:45:39.8935471+08:00] Gateway status:
+[2026-03-02T06:45:55.8928800+08:00] Done

@@ -1,0 +1,1 @@
+{baseUrl:'https://api.deepseek.com',apiKey:'REPLACE_ME',api:'openai-completions',models:[{id:'deepseek-chat',name:'DeepSeekChat',reasoning:false,input:['text'],cost:{input:0,output:0,cacheRead:0,cacheWrite:0},contextWindow:64000,maxTokens:8192}]}

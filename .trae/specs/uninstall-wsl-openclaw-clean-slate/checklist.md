@@ -1,0 +1,7 @@
+- [x] 已给出执行前预检清单：明确目标发行版名称并强调不触碰 docker-desktop / docker-desktop-data
+- [x] 已给出证据冻结与备份指令：WSL 列表、OpenClaw 状态/日志与端口转发/占用
+- [x] 已给出 WSL 内清理指令：停止 OpenClaw 服务/代理、卸载 CLI 与清理用户目录（含保留备份分支）
+- [x] 已给出 Windows 侧清理指令：清理 18789/18790 portproxy 规则与端口占用定位方式
+- [x] 已给出卸载 Ubuntu 发行版指令：仅注销目标发行版并提供验收命令
+- [x] 已给出 Docker Desktop 保护与验收：保留 docker-desktop* 并用 docker version/ps 验证可用
+- [x] 已给出官方重装单一路径与验收命令，并标注 API Key 注入点（不默认代填）

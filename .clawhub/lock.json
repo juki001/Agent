@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "tavily-search": {
+      "version": "1.0.0",
+      "installedAt": 1771306874818
+    },
+    "find-skills": {
+      "version": "0.1.0",
+      "installedAt": 1771307777840
+    },
+    "capability-evolver": {
+      "version": "1.0.0",
+      "installedAt": 1771309397481
+    }
+  }
+}
